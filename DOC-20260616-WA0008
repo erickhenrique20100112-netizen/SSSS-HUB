@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ssss hub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+            overflow: hidden;
+            background-color: #080808;
+        }
+
+        .corner-text {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 11px;
+            text-transform: lowercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+            z-index: 50;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Elementos de fundo (Dentro do Hub) */
+        .bg-element {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+            display: none;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: -1;
+        }
+
+        /* Tela de entrada (Fora do Hub) */
+        #enter-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        /* Elementos de fundo (Fora do Hub) */
+        .enter-bg-element {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 101;
+            display: none;
+        }
+
+        .enter-content {
+            position: relative;
+            z-index: 105;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .enter-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px solid #a855f7;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+            animation: avatarPulse 2.5s ease-in-out infinite alternate;
+            margin-bottom: 5px;
+        }
+
+        .moving-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            user-select: none;
+            color: #ffffff;
+            animation: textGlow 2.5s ease-in-out infinite alternate;
+        }
+
+        .sub-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            user-select: none;
+            color: #ffffff;
+            animation: textGlowAlt 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes avatarPulse {
+            0% { transform: scale(0.95); border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+            100% { transform: scale(1.05); border-color: #a855f7; box-shadow: 0 0 25px rgba(168, 85, 247, 0.7); }
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6; color: #3b82f6; }
+            100% { text-shadow: 0 0 15px #a855f7, 0 0 30px #a855f7; color: #a855f7; }
+        }
+
+        @keyframes textGlowAlt {
+            0% { text-shadow: 0 0 5px #a855f7, 0 0 10px #a855f7; color: #a855f7; }
+            100% { text-shadow: 0 0 15px #3b82f6, 0 0 30px #3b82f6; color: #3b82f6; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 25px 20px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 280px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+            z-index: 5;
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 12px;
+            object-fit: cover;
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAnimation {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h1 { 
+            font-size: 18px; 
+            margin-bottom: 4px; 
+            font-weight: 700; 
+            letter-spacing: -0.3px; 
+            cursor: default;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent; /* Remove o destaque azul ao clicar no celular */
+        }
+        
+        .status { color: #888; font-size: 12px; margin-bottom: 20px; }
+        .links-area { display: flex; flex-direction: column; gap: 10px; }
+
+        .link-item {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 11px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .link-item:hover { background: rgba(255, 255, 255, 0.09); }
+        .hidden-input { display: none; }
+
+        /* Barra de administração na parte inferior */
+        .admin-panel-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 150;
+            display: flex;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: none;
+        }
+
+        .upload-label {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s ease;
+        }
+        .upload-label:hover { transform: scale(1.1); background: rgba(255, 255, 255, 0.15); border-color: #a855f7; }
+        
+        #reset-indicator {
+            position: fixed;
+            bottom: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            user-select: none;
+            z-index: 150;
+            display: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="enter-screen">
+        <img id="enter-bg-image" class="enter-bg-element" alt="Fundo Inicial">
+        <video id="enter-bg-video" class="enter-bg-element" loop playsinline muted></video>
+        
+        <div class="enter-content">
+            <img id="enter-profile-avatar" src="https://via.placeholder.com/85/222/fff?text=+" alt="Foto de Perfil" class="enter-avatar">
+            <div class="moving-title">FOUNDER SSSS</div>
+            <div class="sub-title">TOQUE AQUI</div>
+        </div>
+    </div>
+
+    <div class="corner-text">founder site ssss hub</div>
+
+    <img id="bg-image" class="bg-element" alt="Fundo HUB">
+    <video id="bg-video" class="bg-element" loop playsinline></video>
+    <div class="overlay"></div>
+
+    <div class="card">
+        <img id="profile-avatar" src="https://via.placeholder.com/85/222/fff?text=+" alt="Foto de Perfil" class="avatar">
+        <h1 id="author-name" onclick="detectarSeteCliques()">SSSS HUB</h1>
+        <p class="status">luau lua python</p>
+        <div class="links-area" id="painel-botoes"></div>
+    </div>
+
+    <div id="admin-bar" class="admin-panel-container">
+        <label for="avatar-input" class="upload-label" title="Mudar Avatar">
+            <svg width="20" height="20" fill="#a855f7" viewBox="0 0 16 16">
+                <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                <path d="M2 4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v.5h.5a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 10.5 14h-5A2.5 2.5 0 0 1 3 11.5v-6A2.5 2.5 0 0 1 5.5 3h.5V2a2 2 0 0 1 2-2h4zm2 2.5v5A1.5 1.5 0 0 0 5.5 13h5a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 10.5 5h-5A1.5 1.5 0 0 0 4 6.5z"/>
+            </svg>
+        </label>
+        <input type="file" id="avatar-input" class="hidden-input" accept="image/*">
+
+        <label for="bg-input" class="upload-label" title="Mudar Fundo do HUB">
+            <svg width="20" height="20" fill="#3b82f6" viewBox="0 0 16 16">
+                <path d="M8 0c.11 0 .22.03.32.08l1.34.73c.43.24.74.65.84 1.13l.39 1.95c.1.48.37.9.77 1.2l1.6 1.2c.4.3.67.74.75 1.23l.33 1.96c.08.5-.07 1-.41 1.36l-1.42 1.43c-.36.36-.57.86-.59 1.37l-.06 1.98c-.02.51-.25.99-.64 1.31l-1.56 1.27c-.4.33-.92.46-1.42.36l-1.93-.42c-.5-.1-.97-.04-1.43.17l-1.8 1c-.46.25-1 .28-1.48.07l-1.7-.75c-.48-.22-.84-.62-.97-1.12l-.54-1.92c-.15-.5-.45-.93-.86-1.2l-1.63-1.1c-.42-.29-.69-.75-.74-1.25l-.22-1.97c-.05-.51.13-1 .51-1.34l1.5-1.34c.37-.34.62-.81.7-1.32l.3-1.97c.07-.5.33-.95.72-1.25L5.3.36c.4-.3.92-.41 1.4-.3l1.3.26C8 0 8 0 8 0zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+            </svg>
+        </label>
+        <input type="file" id="bg-input" class="hidden-input" accept="image/*,video/*">
+
+        <label for="enter-bg-input" class="upload-label" title="Mudar Fundo da Tela Inicial">
+            <svg width="20" height="20" fill="#22c55e" viewBox="0 0 16 16">
+                <path d="M5.5 11a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1H6a.5.5 0 0 1-.5-.5zM1.5 2A1.5 1.5 0 0 0 0 3.5v7A1.5 1.5 0 0 0 1.5 12H6v1.5H4.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1H10V12h4.5A1.5 1.5 0 0 0 16 10.5v-7A1.5 1.5 0 0 0 14.5 2h-13zm13 1a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5h13z"/>
+            </svg>
+        </label>
+        <input type="file" id="enter-bg-input" class="hidden-input" accept="image/*,video/*">
+    </div>
+
+    <div id="reset-indicator" onclick="if(confirm('Deseja limpar todos os fundos salvos?')){ localStorage.clear(); window.location.reload(); }">Limpar Tudo</div>
+
+    <script {nonce}>
+        const bgImage = document.getElementById('bg-image');
+        const bgVideo = document.getElementById('bg-video');
+        const enterBgImage = document.getElementById('enter-bg-image');
+        const enterBgVideo = document.getElementById('enter-bg-video');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const enterProfileAvatar = document.getElementById('enter-profile-avatar');
+        const enterScreen = document.getElementById('enter-screen');
+        const adminBar = document.getElementById('admin-bar');
+        const resetIndicator = document.getElementById('reset-indicator');
+
+        let cliqueContador = 0;
+        let cliqueTimer = null;
+
+        // Função secreta dos 7 cliques para abrir sem pedir senha
+        function detectarSeteCliques() {
+            cliqueContador++;
+            
+            clearTimeout(cliqueTimer);
+            cliqueTimer = setTimeout(() => {
+                cliqueContador = 0;
+            }, 2000); // Reseta o contador se a pessoa demorar mais de 2 segundos entre os cliques
+
+            if (cliqueContador === 7) {
+                cliqueContador = 0;
+                alternarPainelAdmin();
+            }
+        }
+
+        function alternarPainelAdmin() {
+            if (adminBar.style.display === 'flex') {
+                adminBar.style.display = 'none';
+                resetIndicator.style.display = 'none';
+            } else {
+                adminBar.style.display = 'flex';
+                resetIndicator.style.display = 'block';
+                configurarEventosAdmin();
+            }
+        }
+
+        function configurarEventosAdmin() {
+            // Fundo de Dentro do Hub (Foguete)
+            document.getElementById('bg-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const fileData = event.target.result;
+                    try {
+                        localStorage.setItem('savedBgData', fileData);
+                        if (file.type.startsWith('video/')) {
+                            localStorage.setItem('savedBgType', 'video');
+                            mostrarVideoHub(fileData);
+                        } else {
+                            localStorage.setItem('savedBgType', 'image');
+                            mostrarImagemHub(fileData);
+                        }
+                    } catch (error) {
+                        alert("Erro: Este vídeo/imagem é muito grande para salvar. Use um arquivo menor!");
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Fundo de Fora do Hub (Monitor)
+            document.getElementById('enter-bg-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const fileData = event.target.result;
+                    try {
+                        localStorage.setItem('savedEnterBgData', fileData);
+                        if (file.type.startsWith('video/')) {
+                            localStorage.setItem('savedEnterBgType', 'video');
+                            mostrarVideoInicial(fileData);
+                        } else {
+                            localStorage.setItem('savedEnterBgType', 'image');
+                            mostrarImagemInicial(fileData);
+                        }
+                    } catch (error) {
+                        alert("Erro: Este vídeo/imagem é muito grande para salvar. Use um arquivo menor!");
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Mudar Avatar (Câmera)
+            document.getElementById('avatar-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const fileData = event.target.result;
+                    try {
+                        profileAvatar.src = fileData;
+                        enterProfileAvatar.src = fileData;
+                        localStorage.setItem('savedAvatarData', fileData);
+                    } catch (error) {
+                        alert("Erro ao salvar o avatar. Tente uma foto mais leve!");
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function mostrarVideoHub(src) {
+            bgImage.style.display = 'none';
+            bgImage.src = ''; 
+            bgVideo.src = src;
+            bgVideo.style.display = 'block';
+            if (enterScreen.style.visibility === 'hidden') {
+                bgVideo.play().catch(err => console.log(err));
+            }
+        }
+
+        function mostrarImagemHub(src) {
+            bgVideo.pause();  
+            bgVideo.style.display = 'none';
+            bgVideo.src = ''; 
+            bgImage.src = src;
+            bgImage.style.display = 'block';
+        }
+
+        function mostrarVideoInicial(src) {
+            enterBgImage.style.display = 'none';
+            enterBgImage.src = '';
+            enterBgVideo.src = src;
+            enterBgVideo.style.display = 'block';
+            enterBgVideo.play().catch(err => console.log(err));
+        }
+
+        function mostrarImagemInicial(src) {
+            enterBgVideo.pause();
+            enterBgVideo.style.display = 'none';
+            enterBgVideo.src = '';
+            enterBgImage.src = src;
+            enterBgImage.style.display = 'block';
+        }
+
+        // Carrega as mídias salvas automaticamente ao abrir o site
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedAvatar = localStorage.getItem('savedAvatarData');
+            const savedBg = localStorage.getItem('savedBgData');
+            const savedBgType = localStorage.getItem('savedBgType');
+            const savedEnterBg = localStorage.getItem('savedEnterBgData');
+            const savedEnterBgType = localStorage.getItem('savedEnterBgType');
+
+            if (savedAvatar) {
+                profileAvatar.src = savedAvatar;
+                enterProfileAvatar.src = savedAvatar;
+            }
+
+            if (savedBg) {
+                if (savedBgType === 'video') {
+                    mostrarVideoHub(savedBg);
+                } else {
+                    mostrarImagemHub(savedBg);
+                }
+            }
+
+            if (savedEnterBg) {
+                if (savedEnterBgType === 'video') {
+                    mostrarVideoInicial(savedEnterBg);
+                } else {
+                    mostrarImagemInicial(savedEnterBg);
+                }
+            }
+        });
+
+        // Clique em "Fora do Hub" para acessar o "Dentro do Hub" e ativar som
+        enterScreen.addEventListener('click', function() {
+            enterScreen.style.opacity = '0';
+            enterScreen.style.visibility = 'hidden';
+            
+            enterBgVideo.pause();
+
+            if (bgVideo.src) {
+                bgVideo.play().catch(err => console.log(err));
+            }
+        });
+    </script>
+</body>
+</html>
